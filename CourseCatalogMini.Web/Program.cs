@@ -2,6 +2,7 @@ using CourseCatalogMini.Data;
 using Microsoft.EntityFrameworkCore;
 using CourseCatalogMini.Services.Interfaces;
 using CourseCatalogMini.Services.Services;
+using CourseCatalogMini.Web.Mappings;
 
 
 var builder = WebApplication.CreateBuilder(args);
