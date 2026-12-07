@@ -1,13 +1,18 @@
-﻿using CourseCatalogMini.Data.Entities;
-using CourseCatalogMini.Services.DTOs.Courses;
+﻿using CourseCatalogMini.Services.DTOs.Courses;
 
-namespace CourseCatalogMini.Services.Interfaces;
-
-public interface ICourseService
+namespace CourseCatalogMini.Services.Interfaces
 {
-    Task<List<CourseListDto>> GetAll(
-        string? search,
-        string? category);
+    public interface ICourseService
+    {
+        Task<List<CourseListDto>> GetAll(
+            string? search,
+            string? category);
 
-    void AddCourse(CourseCreateDto model);
+        Task<bool> CourseExists(
+            string name,
+            string teacher,
+            string category);
+
+        void AddCourse(CourseCreateDto model);
+    }
 }

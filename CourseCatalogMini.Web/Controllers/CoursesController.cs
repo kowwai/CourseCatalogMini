@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Mvc;
 using CourseCatalogMini.Services.DTOs.Courses;
 using CourseCatalogMini.Services.Interfaces;
 using CourseCatalogMini.Web.ViewModels.Courses;
@@ -8,10 +9,14 @@ namespace CourseCatalogMini.Web.Controllers
     public class CoursesController : Controller
     {
         private readonly ICourseService _courseService;
+        private readonly IMapper _mapper;
 
-        public CoursesController(ICourseService courseService)
+        public CoursesController(
+            ICourseService courseService,
+            IMapper mapper)
         {
             _courseService = courseService;
+            _mapper = mapper;
         }
 
         public async Task<IActionResult> Index(
@@ -33,60 +38,38 @@ namespace CourseCatalogMini.Web.Controllers
         [HttpGet]
         public IActionResult Create()
         {
-            return View(new CourseCreateDto());
+            return View(new CoursesCreateViewModel());
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(CourseCreateDto model)
+        public async Task<IActionResult> Create(
+            CoursesCreateViewModel model)
         {
-            if (string.IsNullOrWhiteSpace(model.Name) ||
-                model.Name.Length > 150)
-            {
-                ModelState.AddModelError(
-                    "Name",
-                    "Въведете име до 150 символа.");
-            }
-
-            if (string.IsNullOrWhiteSpace(model.Teacher) ||
-                model.Teacher.Length > 100)
-            {
-                ModelState.AddModelError(
-                    "Teacher",
-                    "Въведете преподавател до 100 символа.");
-            }
-
-            if (string.IsNullOrWhiteSpace(model.Category) ||
-                model.Category.Length > 50)
-            {
-                ModelState.AddModelError(
-                    "Category",
-                    "Изберете категория до 50 символа.");
-            }
-
-            if (model.DurationHours <= 0)
-            {
-                ModelState.AddModelError(
-                    "DurationHours",
-                    "Продължителността трябва да е положителна.");
-            }
-
-            if (string.IsNullOrWhiteSpace(model.Description) ||
-                model.Description.Length > 1000)
-            {
-                ModelState.AddModelError(
-                    "Description",
-                    "Въведете описание до 1000 символа.");
-            }
-
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
 
-            _courseService.AddCourse(model);
+            bool exists = await _courseService.CourseExists(
+                model.Name,
+                model.Teacher,
+                model.Category);
 
-            return RedirectToAction("Index");
+            if (exists)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Вече има курс със същото име, преподавател и категория.");
+
+                return View(model);
+            }
+
+            var dto = _mapper.Map<CourseCreateDto>(model);
+
+            _courseService.AddCourse(dto);
+
+            return RedirectToAction(nameof(Index));
         }
     }
 }

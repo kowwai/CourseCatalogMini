@@ -8,6 +8,7 @@ using CourseCatalogMini.Web.Mappings;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddAutoMapper(typeof(CourseProfile));
 
 builder.Services.AddScoped<ICourseService, CourseService>();
 

@@ -90,5 +90,20 @@ namespace CourseCatalogMini.Services.Services
             _context.Courses.Add(course);
             _context.SaveChanges();
         }
+
+        public async Task<bool> CourseExists(
+        string name,
+        string teacher,
+        string category)
+        {
+            name = name.Trim();
+            teacher = teacher.Trim();
+            category = category.Trim();
+
+            return await _context.Courses.AnyAsync(c =>
+                c.Name == name &&
+                c.Teacher.Name == teacher &&
+                c.Category.Name == category);
+        }
     }
 }

@@ -1,35 +1,48 @@
-﻿@model CourseCatalogMini.Services.DTOs.Courses.CourseCreateDto
+﻿@model CourseCatalogMini.Web.ViewModels.Courses.CoursesCreateViewModel
+@using CourseCatalogMini.Web.Validation
+
 @{
     ViewData["Title"] = "Добавяне на курс";
 }
 
 <h1>Добавяне на курс</h1>
 
-<form asp-action="Create" method="post">
+<form asp-controller="Courses"
+      asp-action="Create"
+      method="post">
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger mb-3"></div>
+
     <div class="mb-3">
-        <label asp-for="Name">Име на курса</label>
+        <label asp-for="Name" class="form-label"></label>
+
         <input asp-for="Name" class="form-control" />
+
         <span asp-validation-for="Name"
               class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="Teacher">Преподавател</label>
+        <label asp-for="Teacher" class="form-label"></label>
+
         <input asp-for="Teacher" class="form-control" />
+
         <span asp-validation-for="Teacher"
               class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="Category">Категория</label>
+        <label asp-for="Category" class="form-label"></label>
 
-        <select asp-for="Category" class="form-control">
+        <select asp-for="Category" class="form-select">
             <option value="">Изберете категория</option>
-            <option value="Програмиране">Програмиране</option>
-            <option value="Езици">Езици</option>
-            <option value="Дизайн">Дизайн</option>
-            <option value="Бизнес">Бизнес</option>
-            <option value="Други">Други</option>
+
+            @foreach (string category in
+                        AllowedCourseCategoryAttribute.AllowedValues)
+            {
+                <option value="@category">@category</option>
+            }
         </select>
 
         <span asp-validation-for="Category"
@@ -37,19 +50,24 @@
     </div>
 
     <div class="mb-3">
-        <label asp-for="DurationHours">Часове</label>
+        <label asp-for="DurationHours" class="form-label"></label>
+
         <input asp-for="DurationHours"
                type="number"
+               step="1"
                class="form-control" />
+
         <span asp-validation-for="DurationHours"
               class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="Description">Описание</label>
+        <label asp-for="Description" class="form-label"></label>
+
         <textarea asp-for="Description"
                   class="form-control"
                   rows="4"></textarea>
+
         <span asp-validation-for="Description"
               class="text-danger"></span>
     </div>
@@ -62,3 +80,7 @@
         Назад
     </a>
 </form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
